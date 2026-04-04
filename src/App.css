@@ -411,6 +411,13 @@
   font-size: 0.86rem;
 }
 
+.inline-note {
+  margin: 0;
+  color: #5d728c;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 .field-input {
   width: 100%;
   border: 1px solid #cfdceb;

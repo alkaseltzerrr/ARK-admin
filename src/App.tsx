@@ -37,6 +37,31 @@ type ApiResult = {
   payload: unknown
 }
 
+type MobileBootstrapResponse = {
+  apiVersion: string
+  cursor: string | null
+  hasMore?: boolean
+  papers: Paper[]
+  removedIds: string[]
+}
+
+type MobileChangesResponse = {
+  apiVersion: string
+  cursor: string
+  hasMore: boolean
+  papers: Paper[]
+  removedIds: string[]
+}
+
+type MobileMetaResponse = {
+  apiVersion: string
+  serverTime: string
+  recommendedSyncIntervalMinutes: number
+  totalPublishedPapers: number
+  latestCursor: string | null
+  latestPublishedCursor?: string | null
+}
+
 type CreatePaperForm = {
   title: string
   authors: string
@@ -124,6 +149,11 @@ const splitByLines = (value: string): string[] =>
     .map((item) => item.trim())
     .filter(Boolean)
 
+const parsePositiveInt = (value: string, fallback: number): number => {
+  const parsed = Number.parseInt(value, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
 const parseImages = (value: string): PaperImage[] => {
   if (!value.trim()) {
     return []
@@ -169,11 +199,21 @@ const routeCards = [
 ]
 
 const overviewRows = [
+  { section: 'Health', endpoint: '/health', method: 'GET' },
   { section: 'Auth', endpoint: '/api/auth/login', method: 'POST' },
+  { section: 'Auth', endpoint: '/api/auth/register', method: 'POST' },
   { section: 'Papers', endpoint: '/api/papers', method: 'GET' },
+  { section: 'Papers', endpoint: '/api/papers', method: 'POST' },
+  { section: 'Papers', endpoint: '/api/papers/:id', method: 'GET' },
   { section: 'Papers', endpoint: '/api/papers/:id', method: 'PUT' },
+  { section: 'Papers', endpoint: '/api/papers/:id', method: 'DELETE' },
+  { section: 'Media', endpoint: '/api/papers/:id/thumbnail', method: 'POST' },
   { section: 'Media', endpoint: '/api/papers/:id/images', method: 'POST' },
+  { section: 'Media', endpoint: '/api/papers/:id/images', method: 'DELETE' },
+  { section: 'Media', endpoint: '/api/papers/:id/images/order', method: 'PUT' },
+  { section: 'Sync', endpoint: '/api/mobile/papers/bootstrap', method: 'GET' },
   { section: 'Sync', endpoint: '/api/mobile/papers/changes', method: 'GET' },
+  { section: 'Sync', endpoint: '/api/mobile/sync/meta', method: 'GET' },
 ]
 
 const pageDescriptions: Record<string, string> = {
@@ -191,6 +231,8 @@ function App() {
   const [token, setToken] = useState<string>(() => localStorage.getItem('arkAdminToken') ?? '')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [registerProbeUser, setRegisterProbeUser] = useState('disabled-check-admin')
+  const [registerProbePassword, setRegisterProbePassword] = useState('password123')
 
   const [paperListQuery, setPaperListQuery] = useState({ page: '1', limit: '10', search: '' })
   const [paperById, setPaperById] = useState('')
@@ -219,6 +261,8 @@ function App() {
 
   const [changesCursor, setChangesCursor] = useState('')
   const [changesLimit, setChangesLimit] = useState('500')
+  const [bootstrapCursor, setBootstrapCursor] = useState('')
+  const [bootstrapLimit, setBootstrapLimit] = useState('500')
 
   const [busyAction, setBusyAction] = useState<string | null>(null)
   const [lastResult, setLastResult] = useState<ApiResult | null>(null)
@@ -318,6 +362,19 @@ function App() {
       localStorage.setItem('arkAdminToken', nextToken)
       setToken(nextToken)
       saveResult('POST /api/auth/login', true, response.data)
+    })
+  }
+
+  const handleRegisterProbe = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault()
+
+    await runAction('POST /api/auth/register', async () => {
+      const response = await api.post('/auth/register', {
+        username: registerProbeUser.trim(),
+        password: registerProbePassword,
+      })
+
+      saveResult('POST /api/auth/register', true, response.data)
     })
   }
 
@@ -534,8 +591,68 @@ function App() {
 
   const handleMobileBootstrap = async (): Promise<void> => {
     await runAction('GET /api/mobile/papers/bootstrap', async () => {
-      const response = await api.get('/mobile/papers/bootstrap')
+      const limit = parsePositiveInt(bootstrapLimit, 500)
+      const cursor = bootstrapCursor.trim()
+
+      const response = await api.get<MobileBootstrapResponse>('/mobile/papers/bootstrap', {
+        params: {
+          limit,
+          cursor: cursor || undefined,
+        },
+      })
+
+      if (response.data.cursor) {
+        setBootstrapCursor(response.data.cursor)
+      }
+
       saveResult('GET /api/mobile/papers/bootstrap', true, response.data)
+    })
+  }
+
+  const handleMobileBootstrapAllPages = async (): Promise<void> => {
+    await runAction('SYNC bootstrap (all pages)', async () => {
+      const limit = parsePositiveInt(bootstrapLimit, 500)
+      let nextCursor = bootstrapCursor.trim() || ''
+      let hasMore = true
+      let pageCount = 0
+      let totalPapers = 0
+      const samplePaperIds: string[] = []
+
+      while (hasMore) {
+        const response = await api.get<MobileBootstrapResponse>('/mobile/papers/bootstrap', {
+          params: {
+            limit,
+            cursor: nextCursor || undefined,
+          },
+        })
+
+        pageCount += 1
+        totalPapers += response.data.papers.length
+
+        if (samplePaperIds.length < 10) {
+          response.data.papers.forEach((paper) => {
+            if (samplePaperIds.length < 10) {
+              samplePaperIds.push(paper._id)
+            }
+          })
+        }
+
+        nextCursor = response.data.cursor ?? nextCursor
+        hasMore = Boolean(response.data.hasMore)
+
+        if (pageCount > 500) {
+          throw new Error('Sync loop aborted after 500 pages for safety.')
+        }
+      }
+
+      setBootstrapCursor(nextCursor)
+
+      saveResult('SYNC bootstrap (all pages)', true, {
+        pageCount,
+        totalPapers,
+        finalCursor: nextCursor,
+        samplePaperIds,
+      })
     })
   }
 
@@ -543,19 +660,70 @@ function App() {
     event.preventDefault()
 
     await runAction('GET /api/mobile/papers/changes', async () => {
-      const response = await api.get('/mobile/papers/changes', {
+      const response = await api.get<MobileChangesResponse>('/mobile/papers/changes', {
         params: {
           since: changesCursor.trim(),
-          limit: Number(changesLimit) || 500,
+          limit: parsePositiveInt(changesLimit, 500),
         },
       })
+
+      setChangesCursor(response.data.cursor)
       saveResult('GET /api/mobile/papers/changes', true, response.data)
+    })
+  }
+
+  const handleMobileChangesAllPages = async (): Promise<void> => {
+    await runAction('SYNC changes (all pages)', async () => {
+      const since = changesCursor.trim()
+      if (!since) {
+        throw new Error('Since cursor is required before running full incremental sync.')
+      }
+
+      const limit = parsePositiveInt(changesLimit, 500)
+      let nextCursor = since
+      let hasMore = true
+      let pageCount = 0
+      let upsertCount = 0
+      let removedCount = 0
+
+      while (hasMore) {
+        const response = await api.get<MobileChangesResponse>('/mobile/papers/changes', {
+          params: {
+            since: nextCursor,
+            limit,
+          },
+        })
+
+        pageCount += 1
+        upsertCount += response.data.papers.length
+        removedCount += response.data.removedIds.length
+        nextCursor = response.data.cursor
+        hasMore = response.data.hasMore
+
+        if (pageCount > 500) {
+          throw new Error('Incremental sync loop aborted after 500 pages for safety.')
+        }
+      }
+
+      setChangesCursor(nextCursor)
+
+      saveResult('SYNC changes (all pages)', true, {
+        pageCount,
+        upsertCount,
+        removedCount,
+        finalCursor: nextCursor,
+      })
     })
   }
 
   const handleMobileMeta = async (): Promise<void> => {
     await runAction('GET /api/mobile/sync/meta', async () => {
-      const response = await api.get('/mobile/sync/meta')
+      const response = await api.get<MobileMetaResponse>('/mobile/sync/meta')
+
+      if (response.data.latestCursor) {
+        setChangesCursor(response.data.latestCursor)
+      }
+
       saveResult('GET /api/mobile/sync/meta', true, response.data)
     })
   }
@@ -712,6 +880,29 @@ function App() {
                           {busyAction === 'POST /api/auth/login' ? 'Logging in...' : 'Run Login'}
                         </button>
                       </div>
+                    </form>
+
+                    <form className="form-grid panel-soft" onSubmit={handleRegisterProbe}>
+                      <h3>Register endpoint probe (expected 403)</h3>
+                      <input
+                        className={INPUT_CLASS}
+                        value={registerProbeUser}
+                        onChange={(event) => setRegisterProbeUser(event.target.value)}
+                        placeholder="probe username"
+                        required
+                      />
+                      <input
+                        className={INPUT_CLASS}
+                        type="password"
+                        value={registerProbePassword}
+                        onChange={(event) => setRegisterProbePassword(event.target.value)}
+                        placeholder="probe password"
+                        minLength={8}
+                        required
+                      />
+                      <button className={SECONDARY_BUTTON_CLASS} disabled={isBusy} type="submit">
+                        {busyAction === 'POST /api/auth/register' ? 'Probing...' : 'Run POST /api/auth/register'}
+                      </button>
                     </form>
                   </article>
 
@@ -1092,9 +1283,31 @@ function App() {
                       GET /api/mobile/papers/bootstrap, GET /api/mobile/papers/changes, GET /api/mobile/sync/meta
                     </p>
 
+                    <form className="form-grid panel-soft" onSubmit={(event) => event.preventDefault()}>
+                      <h3>Bootstrap configuration</h3>
+                      <input
+                        className={INPUT_CLASS}
+                        value={bootstrapCursor}
+                        onChange={(event) => setBootstrapCursor(event.target.value)}
+                        placeholder="bootstrap cursor (optional)"
+                      />
+                      <input
+                        className={INPUT_CLASS}
+                        value={bootstrapLimit}
+                        onChange={(event) => setBootstrapLimit(event.target.value)}
+                        placeholder="bootstrap limit (1-2000)"
+                      />
+                      <p className="inline-note">
+                        Leave cursor blank for first page, then reuse returned cursor to continue from the next page.
+                      </p>
+                    </form>
+
                     <div className="button-row">
                       <button className={BUTTON_CLASS} disabled={isBusy} onClick={handleMobileBootstrap} type="button">
                         {busyAction === 'GET /api/mobile/papers/bootstrap' ? 'Loading...' : 'Run bootstrap'}
+                      </button>
+                      <button className={SECONDARY_BUTTON_CLASS} disabled={isBusy} onClick={handleMobileBootstrapAllPages} type="button">
+                        {busyAction === 'SYNC bootstrap (all pages)' ? 'Running...' : 'Run bootstrap all pages'}
                       </button>
                       <button className={BUTTON_CLASS} disabled={isBusy} onClick={handleMobileMeta} type="button">
                         {busyAction === 'GET /api/mobile/sync/meta' ? 'Loading...' : 'Run sync meta'}
@@ -1118,6 +1331,9 @@ function App() {
                       />
                       <button className={BUTTON_CLASS} disabled={isBusy} type="submit">
                         {busyAction === 'GET /api/mobile/papers/changes' ? 'Loading...' : 'Run GET /api/mobile/papers/changes'}
+                      </button>
+                      <button className={SECONDARY_BUTTON_CLASS} disabled={isBusy} onClick={handleMobileChangesAllPages} type="button">
+                        {busyAction === 'SYNC changes (all pages)' ? 'Running...' : 'Run changes all pages'}
                       </button>
                     </form>
                   </article>
