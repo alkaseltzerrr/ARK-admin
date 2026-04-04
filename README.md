@@ -1,73 +1,62 @@
-# React + TypeScript + Vite
+# ARK Admin Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Admin operations UI for ARK backend endpoints.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Install dependencies:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. Create a local env file from `.env.example`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+cp .env.example .env
 ```
+
+3. Start the app:
+
+```bash
+npm run dev
+```
+
+## Environment
+
+- `VITE_API_BASE_URL`
+  - Backend API root. Supports values with or without `/api` suffix.
+  - Example: `http://localhost:3000/api`
+
+## Endpoint Coverage
+
+The admin website exercises all current backend routes:
+
+- `GET /health`
+- `POST /api/auth/login`
+- `POST /api/auth/register` (probe, expected `403`)
+- `GET /api/papers`
+- `GET /api/papers/:id`
+- `POST /api/papers`
+- `PUT /api/papers/:id`
+- `DELETE /api/papers/:id`
+- `POST /api/papers/:id/thumbnail`
+- `POST /api/papers/:id/images`
+- `DELETE /api/papers/:id/images`
+- `PUT /api/papers/:id/images/order`
+- `GET /api/mobile/papers/bootstrap`
+- `GET /api/mobile/papers/changes`
+- `GET /api/mobile/sync/meta`
+
+## Sync Operations
+
+The Mobile Sync module supports:
+
+1. Bootstrap page fetch with `limit` and optional `cursor`.
+2. Full bootstrap run across all pages (`hasMore` loop).
+3. Incremental changes with `since` and `limit`.
+4. Full incremental run across all changes pages.
+5. Sync meta fetch to pull latest server cursor.
+6. Sync Health panel for runtime metrics, page totals, upsert/remove counts, and recent run history.
+
+Use these flows to validate offline-first mobile ingestion before shipping mobile builds.
