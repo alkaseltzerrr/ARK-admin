@@ -62,6 +62,20 @@ type MobileMetaResponse = {
   latestPublishedCursor?: string | null
 }
 
+type SyncRun = {
+  id: string
+  mode: 'bootstrap' | 'changes' | 'meta'
+  scope: 'single-page' | 'full-run' | 'meta'
+  pages: number
+  upserts: number
+  removed: number
+  startCursor: string | null
+  endCursor: string | null
+  durationMs: number
+  timestamp: string
+  note?: string
+}
+
 type CreatePaperForm = {
   title: string
   authors: string
@@ -266,6 +280,8 @@ function App() {
 
   const [busyAction, setBusyAction] = useState<string | null>(null)
   const [lastResult, setLastResult] = useState<ApiResult | null>(null)
+  const [lastSyncMeta, setLastSyncMeta] = useState<MobileMetaResponse | null>(null)
+  const [syncRuns, setSyncRuns] = useState<SyncRun[]>([])
   const [showInspector, setShowInspector] = useState(false)
 
   const location = useLocation()
@@ -313,6 +329,32 @@ function App() {
     return client
   }, [apiBase, token])
 
+  const syncHealth = useMemo(() => {
+    const bootstrapRuns = syncRuns.filter((run) => run.mode === 'bootstrap')
+    const changesRuns = syncRuns.filter((run) => run.mode === 'changes')
+
+    const totalPages = syncRuns.reduce((sum, run) => sum + run.pages, 0)
+    const totalUpserts = syncRuns.reduce((sum, run) => sum + run.upserts, 0)
+    const totalRemoved = syncRuns.reduce((sum, run) => sum + run.removed, 0)
+    const averageRuntimeMs = syncRuns.length
+      ? Math.round(syncRuns.reduce((sum, run) => sum + run.durationMs, 0) / syncRuns.length)
+      : 0
+
+    return {
+      totalRuns: syncRuns.length,
+      bootstrapRuns: bootstrapRuns.length,
+      changesRuns: changesRuns.length,
+      totalPages,
+      totalUpserts,
+      totalRemoved,
+      averageRuntimeMs,
+      lastRun: syncRuns[0] ?? null,
+      suggestedIntervalMinutes: lastSyncMeta?.recommendedSyncIntervalMinutes ?? null,
+      latestMetaCursor: lastSyncMeta?.latestCursor ?? null,
+      latestPublishedMetaCursor: lastSyncMeta?.latestPublishedCursor ?? null,
+    }
+  }, [syncRuns, lastSyncMeta])
+
   const saveResult = (label: string, ok: boolean, payload: unknown): void => {
     setLastResult({
       label,
@@ -348,6 +390,16 @@ function App() {
     } finally {
       setBusyAction(null)
     }
+  }
+
+  const recordSyncRun = (run: Omit<SyncRun, 'id' | 'timestamp'>): void => {
+    const entry: SyncRun = {
+      ...run,
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      timestamp: new Date().toLocaleString(),
+    }
+
+    setSyncRuns((prev) => [entry, ...prev].slice(0, 12))
   }
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -591,6 +643,7 @@ function App() {
 
   const handleMobileBootstrap = async (): Promise<void> => {
     await runAction('GET /api/mobile/papers/bootstrap', async () => {
+      const startedAt = Date.now()
       const limit = parsePositiveInt(bootstrapLimit, 500)
       const cursor = bootstrapCursor.trim()
 
@@ -605,14 +658,28 @@ function App() {
         setBootstrapCursor(response.data.cursor)
       }
 
+      recordSyncRun({
+        mode: 'bootstrap',
+        scope: 'single-page',
+        pages: 1,
+        upserts: response.data.papers.length,
+        removed: response.data.removedIds.length,
+        startCursor: cursor || null,
+        endCursor: response.data.cursor,
+        durationMs: Date.now() - startedAt,
+        note: response.data.hasMore ? 'More pages available' : 'Completed page fetch',
+      })
+
       saveResult('GET /api/mobile/papers/bootstrap', true, response.data)
     })
   }
 
   const handleMobileBootstrapAllPages = async (): Promise<void> => {
     await runAction('SYNC bootstrap (all pages)', async () => {
+      const startedAt = Date.now()
       const limit = parsePositiveInt(bootstrapLimit, 500)
-      let nextCursor = bootstrapCursor.trim() || ''
+      const initialCursor = bootstrapCursor.trim() || ''
+      let nextCursor = initialCursor
       let hasMore = true
       let pageCount = 0
       let totalPapers = 0
@@ -647,6 +714,18 @@ function App() {
 
       setBootstrapCursor(nextCursor)
 
+      recordSyncRun({
+        mode: 'bootstrap',
+        scope: 'full-run',
+        pages: pageCount,
+        upserts: totalPapers,
+        removed: 0,
+        startCursor: initialCursor || null,
+        endCursor: nextCursor || null,
+        durationMs: Date.now() - startedAt,
+        note: `Limit ${limit}`,
+      })
+
       saveResult('SYNC bootstrap (all pages)', true, {
         pageCount,
         totalPapers,
@@ -660,20 +739,36 @@ function App() {
     event.preventDefault()
 
     await runAction('GET /api/mobile/papers/changes', async () => {
+      const startedAt = Date.now()
+      const sinceCursor = changesCursor.trim()
       const response = await api.get<MobileChangesResponse>('/mobile/papers/changes', {
         params: {
-          since: changesCursor.trim(),
+          since: sinceCursor,
           limit: parsePositiveInt(changesLimit, 500),
         },
       })
 
       setChangesCursor(response.data.cursor)
+
+      recordSyncRun({
+        mode: 'changes',
+        scope: 'single-page',
+        pages: 1,
+        upserts: response.data.papers.length,
+        removed: response.data.removedIds.length,
+        startCursor: sinceCursor || null,
+        endCursor: response.data.cursor,
+        durationMs: Date.now() - startedAt,
+        note: response.data.hasMore ? 'More pages available' : 'Reached latest page',
+      })
+
       saveResult('GET /api/mobile/papers/changes', true, response.data)
     })
   }
 
   const handleMobileChangesAllPages = async (): Promise<void> => {
     await runAction('SYNC changes (all pages)', async () => {
+      const startedAt = Date.now()
       const since = changesCursor.trim()
       if (!since) {
         throw new Error('Since cursor is required before running full incremental sync.')
@@ -707,6 +802,18 @@ function App() {
 
       setChangesCursor(nextCursor)
 
+      recordSyncRun({
+        mode: 'changes',
+        scope: 'full-run',
+        pages: pageCount,
+        upserts: upsertCount,
+        removed: removedCount,
+        startCursor: since,
+        endCursor: nextCursor,
+        durationMs: Date.now() - startedAt,
+        note: `Limit ${limit}`,
+      })
+
       saveResult('SYNC changes (all pages)', true, {
         pageCount,
         upsertCount,
@@ -718,11 +825,26 @@ function App() {
 
   const handleMobileMeta = async (): Promise<void> => {
     await runAction('GET /api/mobile/sync/meta', async () => {
+      const startedAt = Date.now()
       const response = await api.get<MobileMetaResponse>('/mobile/sync/meta')
+
+      setLastSyncMeta(response.data)
 
       if (response.data.latestCursor) {
         setChangesCursor(response.data.latestCursor)
       }
+
+      recordSyncRun({
+        mode: 'meta',
+        scope: 'meta',
+        pages: 0,
+        upserts: 0,
+        removed: 0,
+        startCursor: null,
+        endCursor: response.data.latestCursor,
+        durationMs: Date.now() - startedAt,
+        note: `Suggested interval ${response.data.recommendedSyncIntervalMinutes}m`,
+      })
 
       saveResult('GET /api/mobile/sync/meta', true, response.data)
     })
@@ -1336,6 +1458,120 @@ function App() {
                         {busyAction === 'SYNC changes (all pages)' ? 'Running...' : 'Run changes all pages'}
                       </button>
                     </form>
+                  </article>
+
+                  <article className="panel">
+                    <h2 className="display-title section-title">Sync Health</h2>
+                    <p className="section-subtitle">Operational view of cursor movement, throughput, and recent sync runs.</p>
+
+                    <section className="stats-grid sync-stats-grid">
+                      <article className="panel-soft stat-card tone-neutral">
+                        <p className="stat-label">Total Runs</p>
+                        <p className="stat-value">{syncHealth.totalRuns}</p>
+                        <p className="stat-note">Bootstrap + changes + meta checks</p>
+                      </article>
+                      <article className="panel-soft stat-card tone-neutral">
+                        <p className="stat-label">Records Upserted</p>
+                        <p className="stat-value">{syncHealth.totalUpserts}</p>
+                        <p className="stat-note">Across recorded sync actions</p>
+                      </article>
+                      <article className="panel-soft stat-card tone-neutral">
+                        <p className="stat-label">Records Removed</p>
+                        <p className="stat-value">{syncHealth.totalRemoved}</p>
+                        <p className="stat-note">Based on incremental removals</p>
+                      </article>
+                      <article className="panel-soft stat-card tone-neutral">
+                        <p className="stat-label">Average Runtime</p>
+                        <p className="stat-value">{syncHealth.averageRuntimeMs} ms</p>
+                        <p className="stat-note">Average over recent 12 runs</p>
+                      </article>
+                    </section>
+
+                    <div className="table-wrap sync-table-wrap">
+                      <table className="ops-table">
+                        <thead>
+                          <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Bootstrap runs</td>
+                            <td>{syncHealth.bootstrapRuns}</td>
+                          </tr>
+                          <tr>
+                            <td>Changes runs</td>
+                            <td>{syncHealth.changesRuns}</td>
+                          </tr>
+                          <tr>
+                            <td>Total pages traversed</td>
+                            <td>{syncHealth.totalPages}</td>
+                          </tr>
+                          <tr>
+                            <td>Meta latest cursor</td>
+                            <td>{syncHealth.latestMetaCursor ?? 'n/a'}</td>
+                          </tr>
+                          <tr>
+                            <td>Meta latest published cursor</td>
+                            <td>{syncHealth.latestPublishedMetaCursor ?? 'n/a'}</td>
+                          </tr>
+                          <tr>
+                            <td>Suggested sync interval</td>
+                            <td>
+                              {syncHealth.suggestedIntervalMinutes !== null
+                                ? `${syncHealth.suggestedIntervalMinutes} minutes`
+                                : 'n/a'}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>Last run</td>
+                            <td>
+                              {syncHealth.lastRun
+                                ? `${syncHealth.lastRun.mode} / ${syncHealth.lastRun.scope} at ${syncHealth.lastRun.timestamp}`
+                                : 'No runs yet'}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="table-wrap sync-table-wrap">
+                      <table className="ops-table">
+                        <thead>
+                          <tr>
+                            <th>Time</th>
+                            <th>Mode</th>
+                            <th>Scope</th>
+                            <th>Pages</th>
+                            <th>Upserts</th>
+                            <th>Removed</th>
+                            <th>Cursor</th>
+                            <th>Runtime</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {syncRuns.length === 0 ? (
+                            <tr>
+                              <td colSpan={8}>No sync runs recorded yet.</td>
+                            </tr>
+                          ) : (
+                            syncRuns.map((run) => (
+                              <tr key={run.id}>
+                                <td>{run.timestamp}</td>
+                                <td>{run.mode}</td>
+                                <td>{run.scope}</td>
+                                <td>{run.pages}</td>
+                                <td>{run.upserts}</td>
+                                <td>{run.removed}</td>
+                                <td>{run.endCursor ?? run.startCursor ?? 'n/a'}</td>
+                                <td>{run.durationMs} ms</td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   </article>
                 </div>
               }

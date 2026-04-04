@@ -57,5 +57,6 @@ The Mobile Sync module supports:
 3. Incremental changes with `since` and `limit`.
 4. Full incremental run across all changes pages.
 5. Sync meta fetch to pull latest server cursor.
+6. Sync Health panel for runtime metrics, page totals, upsert/remove counts, and recent run history.
 
 Use these flows to validate offline-first mobile ingestion before shipping mobile builds.
