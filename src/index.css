@@ -1,14 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  --shell-bg: #f3f7fb;
-  --sidebar-bg: #fcfdff;
-  --ink-main: #243749;
-  --ink-strong: #11263d;
-  --line-soft: rgba(148, 168, 195, 0.36);
-  --panel-shadow: 0 8px 24px rgba(34, 56, 84, 0.08);
+  --mysteria: #2a1744;
+  --lavender: #c39cff;
+  --charcoal: #2d1a3d;
+  --amethyst: #7a3df0;
+  --cream: #f2eaff;
+  --parchment: #e5d7fb;
+  --white: #ffffff;
+  --white-95: rgba(255, 255, 255, 0.95);
+  --white-80: rgba(255, 255, 255, 0.8);
 
-  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  --shell-bg: #f8f3ff;
+  --sidebar-bg: #24123e;
+  --ink-main: #2d1a3d;
+  --ink-strong: #1b1030;
+  --line-soft: #e5d7fb;
+  --panel-shadow: 0 18px 42px rgba(52, 27, 82, 0.12);
+
+  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,6 +32,11 @@
 body {
   margin: 0;
   min-height: 100vh;
+  background:
+    radial-gradient(circle at 6% 4%, rgba(186, 130, 255, 0.3), transparent 31%),
+    radial-gradient(circle at 94% 2%, rgba(124, 68, 220, 0.23), transparent 28%),
+    var(--shell-bg);
+  color: var(--ink-main);
 }
 
 h1,
@@ -32,8 +47,8 @@ h5,
 h6,
 .page-title,
 .display-title {
-  font-family: 'Sora', 'Trebuchet MS', sans-serif;
-  letter-spacing: 0.01em;
+  font-family: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
+  letter-spacing: 0;
 }
 
 #root {
