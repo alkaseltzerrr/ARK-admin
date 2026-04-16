@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARK Admin - Learning Materials</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#d7dadc",
+                        "primary": "#532aa8",
+                        "surface-container-high": "#e5e9eb",
+                        "on-primary-fixed": "#23005c",
+                        "surface-container-low": "#f1f4f6",
+                        "tertiary-container": "#895200",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#d7c6fe",
+                        "on-tertiary-fixed": "#2c1700",
+                        "surface-container": "#ebeef0",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#683d00",
+                        "inverse-on-surface": "#eef1f3",
+                        "tertiary": "#683d00",
+                        "outline": "#7a7484",
+                        "primary-fixed": "#e9ddff",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#e0e3e5",
+                        "surface-bright": "#f7fafc",
+                        "surface-tint": "#6b46c1",
+                        "on-primary-fixed-variant": "#522aa7",
+                        "on-tertiary": "#ffffff",
+                        "inverse-surface": "#2d3133",
+                        "secondary": "#645787",
+                        "surface-variant": "#e0e3e5",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f7fafc",
+                        "primary-fixed-dim": "#d0bcff",
+                        "on-surface-variant": "#494453",
+                        "background": "#f7fafc",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb86a",
+                        "on-tertiary-container": "#ffd1a2",
+                        "secondary-fixed": "#e9ddff",
+                        "on-surface": "#181c1e",
+                        "on-background": "#181c1e",
+                        "on-secondary-fixed": "#20133f",
+                        "outline-variant": "#cbc3d5",
+                        "inverse-primary": "#d0bcff",
+                        "on-primary-container": "#e1d2ff",
+                        "tertiary-fixed": "#ffdcbc",
+                        "primary-container": "#6b46c1",
+                        "secondary-fixed-dim": "#cfbef5",
+                        "on-secondary-container": "#5e5080",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed-variant": "#4c3f6d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "1rem",
+                        "md": "0.75rem",
+                        "xl": "1.25rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .brand-font { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- SideNavBar Shell -->
+<aside class="h-screen w-72 fixed left-0 top-0 flex flex-col z-50 bg-violet-900 dark:bg-slate-950 font-['Manrope'] tracking-tight font-semibold shadow-[0px_10px_30px_rgba(24,28,30,0.06)] py-8">
+<div class="px-8 mb-10 flex items-center gap-3">
+<div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-violet-900">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">architecture</span>
+</div>
+<div>
+<h1 class="text-2xl font-black text-white tracking-tighter">ARK Admin</h1>
+<p class="text-[10px] text-violet-300/60 uppercase tracking-[0.2em]">Architectural Curator</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col space-y-1">
+<a class="text-violet-300/70 hover:text-white flex items-center gap-3 px-6 py-4 transition-all hover:bg-violet-800/50" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="text-violet-300/70 hover:text-white flex items-center gap-3 px-6 py-4 transition-all hover:bg-violet-800/50" href="#">
+<span class="material-symbols-outlined">library_books</span>
+                Project Library
+            </a>
+<!-- Active Tab: Learning Materials -->
+<a class="bg-violet-800 text-white font-bold relative after:absolute after:right-0 after:h-8 after:w-1 after:bg-white after:rounded-l-full flex items-center gap-3 px-6 py-4 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">school</span>
+                Learning Materials
+            </a>
+<a class="text-violet-300/70 hover:text-white flex items-center gap-3 px-6 py-4 transition-all hover:bg-violet-800/50" href="#">
+<span class="material-symbols-outlined">sync</span>
+                Catalog Sync
+            </a>
+<a class="text-violet-300/70 hover:text-white flex items-center gap-3 px-6 py-4 transition-all hover:bg-violet-800/50" href="#">
+<span class="material-symbols-outlined">group</span>
+                User Management
+            </a>
+</nav>
+<div class="mt-auto pt-8 flex flex-col space-y-1 border-t border-white/10">
+<a class="text-violet-300/70 hover:text-white flex items-center gap-3 px-6 py-4 transition-all hover:bg-violet-800/50" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+<a class="text-violet-300/70 hover:text-white flex items-center gap-3 px-6 py-4 transition-all hover:bg-violet-800/50" href="#">
+<span class="material-symbols-outlined">help</span>
+                Support
+            </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-72 min-h-screen">
+<!-- TopAppBar -->
+<header class="sticky top-0 w-full z-40 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-xl flex justify-between items-center px-12 py-6">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full bg-slate-100 dark:bg-slate-800 border-none rounded-full py-3 pl-12 pr-6 text-sm font-['Inter'] focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400 transition-all" placeholder="Search Materials, Lectures, Archives..." type="text"/>
+</div>
+</div>
+<nav class="flex items-center gap-8 ml-8">
+<a class="font-['Inter'] text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-violet-600 transition-all px-2 py-1" href="#">Classroom</a>
+<a class="font-['Inter'] text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-violet-600 transition-all px-2 py-1" href="#">Thesis Papers</a>
+<a class="font-['Inter'] text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-violet-600 transition-all px-2 py-1" href="#">Media</a>
+</nav>
+<div class="flex items-center gap-6 ml-12">
+<button class="relative text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full border-2 border-slate-50"></span>
+</button>
+<div class="h-10 w-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="portrait of a professional architect in a minimal office setting with soft natural light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuATWUlxPSJpb86r1ixFqY1fXpEkER9WE3n4BiiJqRbi3GesDCNxwGE41d274FwD3m3p98dlqcx3PGPpj99rF26yxuws0wIyNU_gt0YiewB6xuJ7ALb_WCjC8YbAnu7-1vKDpfkBxH7MhD4iu_QLpfNU6VSZ4MruwTLhCwuoJXs1GYcW6n2Cc-JxO-P3xewuHZPP9oadxTrNRPzkiZo9ebrGapJolkp4Ee4i9tjJ3rCV-QcVoJWtP22nPrZ6SUlCT7chDlQdzs5ayzv3"/>
+</div>
+<button class="font-['Inter'] text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-error transition-colors">Sign Out</button>
+</div>
+</header>
+<!-- Page Content -->
+<div class="p-12 space-y-10">
+<!-- Hero Header Section -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<span class="text-xs font-bold uppercase tracking-[0.3em] text-primary mb-3 block">Educational Repository</span>
+<h2 class="text-5xl font-extrabold tracking-tight text-on-surface mb-4">Learning Materials</h2>
+<p class="text-on-surface-variant max-w-2xl leading-relaxed">Curated architectural pedagogy, technical drafting resources, and theoretical lecture archives organized for the modern practitioner and student.</p>
+</div>
+<button class="bg-primary text-white px-8 py-4 rounded-full font-bold shadow-lg flex items-center gap-3 hover:bg-surface-tint active:scale-95 transition-all self-start md:self-end">
+<span class="material-symbols-outlined">add</span>
+                    Add Material
+                </button>
+</section>
+<!-- Filters Tonal Section -->
+<section class="bg-surface-container-low rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="flex bg-surface-container-lowest p-1 rounded-md">
+<button class="px-6 py-2 bg-primary text-white rounded-md text-sm font-semibold shadow-sm">All Resources</button>
+<button class="px-6 py-2 text-slate-500 hover:text-primary text-sm font-medium transition-colors">Lecture Notes</button>
+<button class="px-6 py-2 text-slate-500 hover:text-primary text-sm font-medium transition-colors">Reading Lists</button>
+</div>
+<div class="h-8 w-px bg-outline-variant/20 mx-2"></div>
+<div class="flex items-center gap-3">
+<span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Studio:</span>
+<select class="bg-transparent border-none text-sm font-bold text-on-surface focus:ring-0 cursor-pointer">
+<option>Urban Morphologies</option>
+<option>Sustainable Tectonics</option>
+<option>Digital Fabrication</option>
+</select>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Year:</span>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-surface-container-highest rounded text-xs font-bold">2024</span>
+<span class="px-3 py-1 bg-transparent text-slate-400 text-xs font-bold border border-outline-variant/20 rounded">2023</span>
+<span class="px-3 py-1 bg-transparent text-slate-400 text-xs font-bold border border-outline-variant/20 rounded">2022</span>
+</div>
+</div>
+</section>
+<!-- Materials Bento Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+<!-- Main Featured Resource (Spans 2 columns) -->
+<div class="md:col-span-2 bg-surface-container-lowest rounded-xl p-8 flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-12">
+<span class="bg-primary-fixed text-on-primary-fixed-variant px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Featured Module</span>
+<span class="material-symbols-outlined text-slate-300">bookmark</span>
+</div>
+<h3 class="text-3xl font-bold mb-4 tracking-tight">Parametric Urbanism: The Synthesis of Data and Form</h3>
+<p class="text-on-surface-variant text-sm mb-8 leading-loose max-w-md">Comprehensive 12-week course syllabus including parametric modeling scripts, case studies in London, and topological analysis methodology.</p>
+<div class="flex items-center gap-4">
+<button class="bg-primary px-6 py-3 rounded-full text-white text-sm font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">download</span>
+                                Full Package (450MB)
+                            </button>
+<span class="text-slate-400 text-xs font-medium italic">Updated 2 days ago</span>
+</div>
+</div>
+<div class="absolute -right-12 -bottom-12 w-64 h-64 opacity-10 rotate-12">
+<span class="material-symbols-outlined text-[160px]">architecture</span>
+</div>
+</div>
+<!-- Regular Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/10 flex flex-col shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 bg-surface-container-low rounded-lg flex items-center justify-center text-primary mb-6">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<h4 class="font-bold text-lg mb-2">Sustainable Materials Checklist</h4>
+<p class="text-on-surface-variant text-sm flex-1 leading-relaxed">A standardized guide for evaluating carbon footprints in structural timber and concrete alternatives.</p>
+<div class="mt-8 pt-4 border-t border-outline-variant/10 flex items-center justify-between">
+<span class="text-xs font-bold text-slate-400">PDF • 12.4 MB</span>
+<button class="text-primary hover:bg-primary-fixed p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+</div>
+<!-- Regular Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/10 flex flex-col shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 bg-surface-container-low rounded-lg flex items-center justify-center text-tertiary mb-6">
+<span class="material-symbols-outlined">link</span>
+</div>
+<h4 class="font-bold text-lg mb-2">Rhino-Grasshopper Library</h4>
+<p class="text-on-surface-variant text-sm flex-1 leading-relaxed">Direct links to institutional component repositories for advanced façade generative modeling.</p>
+<div class="mt-8 pt-4 border-t border-outline-variant/10 flex items-center justify-between">
+<span class="text-xs font-bold text-slate-400">External Repository</span>
+<button class="text-tertiary hover:bg-tertiary-fixed p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined">open_in_new</span>
+</button>
+</div>
+</div>
+<!-- Video Card -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
+<div class="h-32 bg-slate-200 relative overflow-hidden">
+<img alt="Lecture Preview" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="interior of a modern minimalist office with large glass windows and concrete walls" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUL_LBO5IeLcAnGxMgRiWE1e2pJkDXqIiIrP16hmjK46osc8pEIscLm8IDgBXn51tGCV4oj4HsgF9ZhIWihD9BQTV_npEdz6iUGsIbVVK5_puehSIdHkSpXLiwOz5OMjeYPKRIN76JthuOHREfBRe_G3-aYPSS9EHw5hUIpFFXopdvbbkfClfNS6ZWMK2plOizwzYSw-NBepatAIVgjDhAJl1tjUDrQXlr9DYk_Z1mnbHbp27kob5SZRG5beosx9M0HMmAuD-AQakR"/>
+<div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+<div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+</div>
+<div class="p-6">
+<h4 class="font-bold text-lg mb-2">Theory: The Brutalist Legacy</h4>
+<p class="text-on-surface-variant text-xs mb-4">Guest Lecture by Dr. Aris Thorne (Video Recording)</p>
+<div class="flex items-center justify-between text-[10px] uppercase font-black tracking-widest text-slate-400">
+<span>54:12 mins</span>
+<span>Studio IV</span>
+</div>
+</div>
+</div>
+<!-- List Item Card (Spans 2) -->
+<div class="md:col-span-2 bg-surface-container-low rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between mb-4 px-2">
+<h5 class="text-xs font-black uppercase tracking-widest text-on-surface-variant">Upcoming Assignments &amp; Rubrics</h5>
+<button class="text-primary text-[10px] font-bold uppercase hover:underline">View All</button>
+</div>
+<div class="bg-surface-container-lowest rounded-lg p-4 flex items-center gap-6 group hover:translate-x-1 transition-transform">
+<div class="flex-shrink-0 w-10 h-10 bg-red-50 text-red-600 rounded flex items-center justify-center">
+<span class="material-symbols-outlined">description</span>
+</div>
+<div class="flex-1">
+<p class="font-bold text-sm">Site Analysis: Tiergarten District</p>
+<p class="text-xs text-slate-400">Due in 4 days • Studio III</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 group-hover:text-primary transition-colors cursor-pointer">download</span>
+</div>
+<div class="bg-surface-container-lowest rounded-lg p-4 flex items-center gap-6 group hover:translate-x-1 transition-transform">
+<div class="flex-shrink-0 w-10 h-10 bg-blue-50 text-blue-600 rounded flex items-center justify-center">
+<span class="material-symbols-outlined">attachment</span>
+</div>
+<div class="flex-1">
+<p class="font-bold text-sm">Drafting Standards Manual v2.1</p>
+<p class="text-xs text-slate-400">Updated June 2024 • All Levels</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 group-hover:text-primary transition-colors cursor-pointer">download</span>
+</div>
+</div>
+<!-- Stats/Context Card -->
+<div class="bg-violet-900 text-white rounded-xl p-8 flex flex-col justify-center items-center text-center">
+<span class="text-violet-300 text-xs uppercase tracking-widest font-bold mb-2">Archive Utilization</span>
+<div class="text-5xl font-black mb-2">1,248</div>
+<p class="text-violet-200/70 text-[10px] leading-relaxed px-4">Individual resources downloaded by the student body this semester.</p>
+<div class="mt-8 w-full bg-white/10 h-1 rounded-full overflow-hidden">
+<div class="bg-white w-2/3 h-full"></div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>
